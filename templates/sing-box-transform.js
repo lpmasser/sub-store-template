@@ -77,11 +77,12 @@ function buildGroups(candidate, nodes, chains) {
   const groups = [...candidate.groups, ...singBoxGroups].map(group => {
     const chain = chains.get(group.tag)
     if (chain) return { ...group, default: chain[0].tag, members: chain.map(outbound => outbound.tag) }
+    const preferred = singBoxTags.has(group.residentialDefault) ? group.residentialDefault : group.singBoxDefault
     return {
       ...group,
-      default: group.singBoxMembers?.includes(group.singBoxDefault) && !singBoxTags.has(group.singBoxDefault)
+      default: group.singBoxMembers?.includes(preferred) && !singBoxTags.has(preferred)
         ? group.default
-        : group.singBoxDefault ?? group.default,
+        : preferred ?? group.default,
       members: unique([
         ...(group.members || []),
         ...(group.singBoxMembers || []).filter(member => singBoxTags.has(member)),

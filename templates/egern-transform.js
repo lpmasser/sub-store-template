@@ -111,6 +111,7 @@ function buildGroups(candidate, nodes, chains) {
     }
     return {
       ...group,
+      default: chains.has(group.residentialDefault) ? group.residentialDefault : group.default,
       members: unique([
         ...(group.members || []),
         ...(group.singBoxMembers || []).filter(member => chains.has(member)),

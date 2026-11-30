@@ -100,14 +100,14 @@ const vlessDefaults = {
 }
 const naiveTags = ['[自建]dmitpro-naive', '[自建]dmiteb-naive', '[自建]isifjp-naive']
 const residentialChains = Object.fromEntries(
-  ['🏠 VIRCS家宽', '🏠 AaiTR-Verizon家宽', '🏠 AaITR-Verizo自建'].map(group => [
+  ['🏠 VIRCS家宽', '🏠 AaITR-Verizo自建'].map(group => [
     group,
     ['Pro', 'EB'].map(relay => ({
       tag: `经 DMIT ${relay} · ${group.replace(/^🏠 /, '')}`,
       detour: `🇺🇸 DMIT ${relay}`,
       type: 'shadowsocks', server: 'residential.example.net', server_port: 12345,
       method: 'aes-128-gcm', password: 'test-only', network: 'tcp',
-      ...(group === '🏠 AaiTR-Verizon家宽' ? {
+      ...(group === '🏠 VIRCS家宽' ? {
         plugin: 'obfs-local', plugin_opts: 'obfs=tls;obfs-host=test.example.net',
       } : {}),
     })),
@@ -226,15 +226,15 @@ function assertDefaults(groups, tagKey, membersKey, defaultKey, directTag) {
     assert.ok(group[membersKey].includes(group[defaultKey]), `${group[tagKey]} default must exist`)
   }
   assert.equal(groups.find(group => group[tagKey] === '🚀 默认代理')[defaultKey], '🇺🇸 DMIT Pro')
-  assert.equal(groups.find(group => group[tagKey] === '🧠 AI')[defaultKey], '🏠 AaiTR-Verizon家宽')
-  assert.equal(groups.find(group => group[tagKey] === '🔮 Palantir')[defaultKey], '🏠 AaiTR-Verizon家宽')
+  assert.equal(groups.find(group => group[tagKey] === '🧠 AI')[defaultKey], '🇺🇸 DMIT Pro')
+  assert.equal(groups.find(group => group[tagKey] === '🔮 Palantir')[defaultKey], '🇺🇸 DMIT Pro')
   assert.equal(groups.find(group => group[tagKey] === 'VPS管理-美国')[defaultKey], '🇺🇸 DMIT Pro')
   assert.equal(groups.find(group => group[tagKey] === 'VPS管理-亚太')[defaultKey], '🇯🇵 ISIF JP')
   assert.deepEqual(groups.find(group => group[tagKey] === '🏠 VIRCS家宽')[membersKey], householdNodes)
-  assert.deepEqual(groups.find(group => group[tagKey] === '🏠 AaiTR-Verizon家宽')[membersKey], aaitrNodes)
+  assert.ok(!groups.some(group => group[tagKey] === '🏠 AaiTR-Verizon家宽'))
   assert.ok(!groups.some(group => group[tagKey] === '🏠 QQPW家宽'))
   const apple = groups.find(group => group[tagKey] === '🍏 Apple')
-  assert.equal(apple[membersKey].length, 7)
+  assert.equal(apple[membersKey].length, 6)
   assert.equal(apple[defaultKey], directTag)
 }
 
@@ -374,7 +374,7 @@ test('renders the sing-box profile from fourteen relay and ordinary nodes', asyn
   const fakeIpServer = config.dns.servers.find(server => server.type === 'fakeip')
 
   assert.equal(nodes.length, 14)
-  assert.equal(groups.length, 25)
+  assert.equal(groups.length, 24)
   assert.ok(nodes.every(node => !Object.hasOwn(node, 'detour')))
   assertDefaults(groups, 'tag', 'outbounds', 'default', '🎯 直连')
   assertManagementOrder(groups, 'tag')
@@ -810,13 +810,13 @@ test('adds the self-hosted residential relays and choices only to sing-box', asy
   assert.equal(byTag.get('🧠 AI').outbounds[0], tag)
   for (const group of baseline.outbounds.filter(outbound => outbound.type === 'selector')) {
     const updated = byTag.get(group.tag)
-    assert.equal(updated.default, group.tag === '🧠 AI' ? tag : group.default)
-    assert.equal(updated.outbounds.includes(tag), group.outbounds.includes('🏠 AaiTR-Verizon家宽'))
+    assert.equal(updated.default, ['🧠 AI', '🔮 Palantir'].includes(group.tag) ? tag : group.default)
+    assert.equal(updated.outbounds.includes(tag), group.outbounds.includes('🏠 VIRCS家宽'))
   }
   assert.deepEqual(await render('egern', {}, extraNodes), await render('egern'))
 })
 
-test('uses private chained outbounds for all three sing-box residential selectors', async () => {
+test('uses private chained outbounds for both sing-box residential selectors', async () => {
   const args = { residentialFile: 'residential-chains' }
   const config = await render('sing-box', args)
   const byTag = new Map(config.outbounds.map(outbound => [outbound.tag, outbound]))
@@ -831,6 +831,8 @@ test('uses private chained outbounds for all three sing-box residential selector
     }
   }
   assert.equal(byTag.get('🧠 AI').default, '🏠 AaITR-Verizo自建')
+  assert.equal(byTag.get('🔮 Palantir').default, '🏠 AaITR-Verizo自建')
+  assert.ok(!byTag.has('🏠 AaiTR-Verizon家宽'))
   assert.ok([...householdNodes, ...aaitrNodes].every(tag => byTag.has(tag)))
 })
 
@@ -858,8 +860,9 @@ test('renders native Egern residential chains with concrete VLESS first hops', a
     }
   }
   const ai = groups.get('🧠 AI')
-  assert.equal(ai.policies[0], '🏠 AaiTR-Verizon家宽')
-  assert.ok(ai.policies.includes('🏠 AaITR-Verizo自建'))
+  assert.equal(ai.policies[0], '🏠 AaITR-Verizo自建')
+  assert.equal(groups.get('🔮 Palantir').policies[0], '🏠 AaITR-Verizo自建')
+  assert.ok(!groups.has('🏠 AaiTR-Verizon家宽'))
   assert.ok([...householdNodes, ...aaitrNodes].every(tag => byName.has(tag)))
 })
 
@@ -875,8 +878,8 @@ test('renders a native Egern profile with matching groups and remote rule sets',
   })
   assert.ok(config.proxies.every(proxy => Object.values(proxy)[0].name))
   assert.ok(config.proxies.every(proxy => !Object.hasOwn(Object.values(proxy)[0], 'prev_hop')))
-  assert.equal(groups.length, 25)
-  assert.equal(config.policy_groups.filter(group => group.auto_test).length, 2)
+  assert.equal(groups.length, 24)
+  assert.equal(config.policy_groups.filter(group => group.auto_test).length, 1)
   for (const entry of config.policy_groups) {
     const [type, group] = Object.entries(entry)[0]
     const lineGroup = type === 'auto_test' || Object.hasOwn(vlessDefaults, group.name)
@@ -885,12 +888,12 @@ test('renders a native Egern profile with matching groups and remote rule sets',
   assert.ok(config.policy_groups.find(group => group.select?.name === '🇯🇵 ISIF JP'))
   assertManagementOrder(groups, 'name')
   assert.equal(groups.find(group => group.name === '🚀 默认代理').policies[0], '🇺🇸 DMIT Pro')
-  assert.equal(groups.find(group => group.name === '🧠 AI').policies[0], '🏠 AaiTR-Verizon家宽')
-  assert.equal(groups.find(group => group.name === '🔮 Palantir').policies[0], '🏠 AaiTR-Verizon家宽')
+  assert.equal(groups.find(group => group.name === '🧠 AI').policies[0], '🇺🇸 DMIT Pro')
+  assert.equal(groups.find(group => group.name === '🔮 Palantir').policies[0], '🇺🇸 DMIT Pro')
   assert.equal(groups.find(group => group.name === 'VPS管理-美国').policies[0], '🇺🇸 DMIT Pro')
   assert.equal(groups.find(group => group.name === 'VPS管理-亚太').policies[0], '🇯🇵 ISIF JP')
   assert.deepEqual(groups.find(group => group.name === '🏠 VIRCS家宽').policies, householdNodes)
-  assert.deepEqual(groups.find(group => group.name === '🏠 AaiTR-Verizon家宽').policies, aaitrNodes)
+  assert.ok(!groups.some(group => group.name === '🏠 AaiTR-Verizon家宽'))
   assert.ok(!groups.some(group => group.name === '🏠 QQPW家宽'))
   assert.equal(groups.find(group => group.name === '🍏 Apple').policies[0], 'DIRECT')
 
@@ -937,7 +940,7 @@ test('renders a native Egern profile with matching groups and remote rule sets',
 test('defaults all three ordinary line selectors to VLESS in both clients', async () => {
   const config = await render('sing-box')
   assert.ok(!config.outbounds.some(node => node.type === 'urltest'))
-  for (const tag of [...Object.keys(vlessDefaults), '🏠 VIRCS家宽', '🏠 AaiTR-Verizon家宽']) {
+  for (const tag of [...Object.keys(vlessDefaults), '🏠 VIRCS家宽']) {
     const node = config.outbounds.find(item => item.tag === tag)
     assert.equal(node.type, 'selector')
     assert.equal(node.default, node.outbounds[0])
