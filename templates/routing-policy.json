@@ -27,6 +27,7 @@
     {"tag": "👨🏿‍💻 GitHub", "members": ["🚀 默认代理", "🇺🇸 DMIT Pro", "🇺🇸 DMIT EB", "🇯🇵 ISIF JP", "🏠 VIRCS家宽", "DIRECT"], "singBoxMembers": ["🏠 AaITR-Verizo自建"], "default": "🚀 默认代理"},
     {"tag": "🪟 Microsoft", "members": ["🚀 默认代理", "🇺🇸 DMIT Pro", "🇺🇸 DMIT EB", "🇯🇵 ISIF JP", "🏠 VIRCS家宽", "DIRECT"], "singBoxMembers": ["🏠 AaITR-Verizo自建"], "default": "🚀 默认代理"},
     {"tag": "💶 PayPal", "members": ["🚀 默认代理", "🇺🇸 DMIT Pro", "🇺🇸 DMIT EB", "🇯🇵 ISIF JP", "🏠 VIRCS家宽", "DIRECT"], "singBoxMembers": ["🏠 AaITR-Verizo自建"], "default": "🚀 默认代理"},
+    {"tag": "美国银行", "members": ["🇺🇸 DMIT Pro", "🇺🇸 DMIT EB", "DIRECT"], "singBoxMembers": ["🏠 AaITR-Verizo自建"], "default": "🇺🇸 DMIT Pro", "residentialDefault": "🏠 AaITR-Verizo自建"},
     {"tag": "📲 Telegram", "members": ["🚀 默认代理", "🇺🇸 DMIT Pro", "🇺🇸 DMIT EB", "🇯🇵 ISIF JP", "🏠 VIRCS家宽", "DIRECT"], "singBoxMembers": ["🏠 AaITR-Verizo自建"], "default": "🚀 默认代理"},
     {"tag": "🎵 TikTok", "members": ["🚀 默认代理", "🇺🇸 DMIT Pro", "🇺🇸 DMIT EB", "🇯🇵 ISIF JP", "🏠 VIRCS家宽", "DIRECT"], "singBoxMembers": ["🏠 AaITR-Verizo自建"], "default": "🚀 默认代理"},
     {"tag": "🐬 OneDrive", "members": ["🚀 默认代理", "🇺🇸 DMIT Pro", "🇺🇸 DMIT EB", "🇯🇵 ISIF JP", "🏠 VIRCS家宽", "DIRECT"], "singBoxMembers": ["🏠 AaITR-Verizo自建"], "default": "🚀 默认代理"},
@@ -50,6 +51,18 @@
       {"type": "domain", "values": ["ssh.git.eloyzh.de"], "policy": "VPS管理-美国"},
       {"type": "domain_suffix", "values": ["linux.do"], "policy": "💬 LINUX DO"},
       {"type": "domain_suffix", "values": ["palantir.com", "palantirfoundry.com", "palantirfoundry.co.uk", "palantircloud.com", "palantirapollo.com"], "policy": "🔮 Palantir"},
+      {
+        "type": "domain_suffix",
+        "values": [
+          "53.com", "aexp.com", "ally.com", "americanexpress.com", "amex.com",
+          "bankofamerica.com", "capitalone.com", "chase.com", "citi.com", "citibank.com",
+          "citizensbank.com", "cnb.com", "discover.com", "eastwestbank.com", "firstcitizens.com",
+          "firsthorizon.com", "flagstar.com", "huntington.com", "key.com", "marcus.com",
+          "mtb.com", "navyfederal.org", "oldnational.com", "pnc.com", "regions.com",
+          "synchronybank.com", "truist.com", "usaa.com", "usbank.com", "wellsfargo.com"
+        ],
+        "policy": "美国银行"
+      },
       {"type": "domain_suffix", "values": ["augmentcode.com", "windsurf.com", "codeium.com", "openrouter.ai"], "policy": "🧠 AI"},
       {"type": "ip_cidr", "values": ["154.21.86.201/32", "154.17.227.251/32", "152.53.81.181/32", "23.81.118.181/32"], "policy": "VPS管理-美国"},
       {"type": "ip_cidr", "values": ["45.129.8.190/32", "152.175.36.149/32"], "policy": "VPS管理-亚太"},

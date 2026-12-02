@@ -126,6 +126,7 @@ const palantirDomains = [
   'palantircloud.com',
   'palantirapollo.com',
 ]
+const usBankDomains = policy.routing.inline.find(rule => rule.policy === '美国银行').values
 const legacyRouteExcludeAddress = [
   '10.0.0.0/8',
   '172.16.0.0/12',
@@ -374,7 +375,7 @@ test('renders the sing-box profile from fourteen relay and ordinary nodes', asyn
   const fakeIpServer = config.dns.servers.find(server => server.type === 'fakeip')
 
   assert.equal(nodes.length, 14)
-  assert.equal(groups.length, 24)
+  assert.equal(groups.length, 25)
   assert.ok(nodes.every(node => !Object.hasOwn(node, 'detour')))
   assertDefaults(groups, 'tag', 'outbounds', 'default', '🎯 直连')
   assertManagementOrder(groups, 'tag')
@@ -501,6 +502,13 @@ test('renders the sing-box profile from fourteen relay and ordinary nodes', asyn
     config.route.rules.find(rule => rule.outbound === '🔮 Palantir'),
     { domain_suffix: palantirDomains, outbound: '🔮 Palantir' },
   )
+  const bankRuleIndex = config.route.rules.findIndex(rule => rule.outbound === '美国银行')
+  assert.deepEqual(config.route.rules[bankRuleIndex], { domain_suffix: usBankDomains, outbound: '美国银行' })
+  assert.ok(bankRuleIndex < config.route.rules.findIndex(rule => rule.rule_set === 'geosite-!cn'))
+  assert.ok(['bankofamerica.com', 'chase.com', 'wellsfargo.com', 'citi.com', 'discover.com'].every(
+    domain => usBankDomains.includes(domain),
+  ))
+  assert.ok(!usBankDomains.includes('paypal.com'))
   assert.equal(
     config.route.rules.find(rule => rule.rule_set === 'geosite-apple').outbound,
     '🍏 Apple',
@@ -810,8 +818,8 @@ test('adds the self-hosted residential relays and choices only to sing-box', asy
   assert.equal(byTag.get('🧠 AI').outbounds[0], tag)
   for (const group of baseline.outbounds.filter(outbound => outbound.type === 'selector')) {
     const updated = byTag.get(group.tag)
-    assert.equal(updated.default, ['🧠 AI', '🔮 Palantir'].includes(group.tag) ? tag : group.default)
-    assert.equal(updated.outbounds.includes(tag), group.outbounds.includes('🏠 VIRCS家宽'))
+    assert.equal(updated.default, ['🧠 AI', '🔮 Palantir', '美国银行'].includes(group.tag) ? tag : group.default)
+    assert.equal(updated.outbounds.includes(tag), group.tag === '美国银行' || group.outbounds.includes('🏠 VIRCS家宽'))
   }
   assert.deepEqual(await render('egern', {}, extraNodes), await render('egern'))
 })
@@ -862,6 +870,9 @@ test('renders native Egern residential chains with concrete VLESS first hops', a
   const ai = groups.get('🧠 AI')
   assert.equal(ai.policies[0], '🏠 AaITR-Verizo自建')
   assert.equal(groups.get('🔮 Palantir').policies[0], '🏠 AaITR-Verizo自建')
+  assert.deepEqual(groups.get('美国银行').policies, [
+    '🏠 AaITR-Verizo自建', '🇺🇸 DMIT Pro', '🇺🇸 DMIT EB', 'DIRECT',
+  ])
   assert.ok(!groups.has('🏠 AaiTR-Verizon家宽'))
   assert.ok([...householdNodes, ...aaitrNodes].every(tag => byName.has(tag)))
 })
@@ -878,7 +889,7 @@ test('renders a native Egern profile with matching groups and remote rule sets',
   })
   assert.ok(config.proxies.every(proxy => Object.values(proxy)[0].name))
   assert.ok(config.proxies.every(proxy => !Object.hasOwn(Object.values(proxy)[0], 'prev_hop')))
-  assert.equal(groups.length, 24)
+  assert.equal(groups.length, 25)
   assert.equal(config.policy_groups.filter(group => group.auto_test).length, 1)
   for (const entry of config.policy_groups) {
     const [type, group] = Object.entries(entry)[0]
@@ -905,13 +916,19 @@ test('renders a native Egern profile with matching groups and remote rule sets',
     rule.update_interval === 86400
   )))
   assert.equal(remoteRules[0].policy, 'REJECT')
-  assert.equal(config.rules.length, 56)
+  assert.equal(config.rules.length, 56 + usBankDomains.length)
   assert.deepEqual(
     config.rules
       .filter(rule => rule.domain_suffix?.policy === '🔮 Palantir')
       .map(rule => rule.domain_suffix.match),
     palantirDomains,
   )
+  assert.deepEqual(
+    config.rules.filter(rule => rule.domain_suffix?.policy === '美国银行').map(rule => rule.domain_suffix.match),
+    usBankDomains,
+  )
+  assert.ok(config.rules.findIndex(rule => rule.domain_suffix?.policy === '美国银行') <
+    config.rules.findIndex(rule => rule.rule_set?.match.endsWith('/geosite-not-cn.yaml')))
   const serialized = JSON.stringify(config)
   for (const field of [
     'default_interface_address',
