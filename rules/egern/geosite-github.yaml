@@ -1,10 +1,8 @@
 # Generated file. Do not edit.
 # Source: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/github.srs
 domain_set:
-  - "copilot-proxy.githubusercontent.com"
   - "copilot-telemetry-service.githubusercontent.com"
   - "copilot-telemetry.githubusercontent.com"
-  - "copilot-workspace.githubnext.com"
   - "copilotprodattachments.blob.core.windows.net"
   - "github-api.arkoselabs.com"
   - "github-cloud.s3.amazonaws.com"
