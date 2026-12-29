@@ -53,6 +53,7 @@ domain_set:
   - "production-openaicom-storage.azureedge.net"
   - "robinfrontend-pa.googleapis.com"
   - "servd-anthropic-website.b-cdn.net"
+  - "stitch.googleapis.com"
   - "webchannel-alkalimakersuite-pa.clients.google.com"
   - "webchannel-alkalimakersuite-pa.clients6.google.com"
 domain_suffix_set:
@@ -233,6 +234,7 @@ domain_suffix_set:
   - "sider.ai"
   - "sora.com"
   - "spicywriter.com"
+  - "stitch.google.com"
   - "stitch.withgoogle.com"
   - "suno.ai"
   - "suno.com"

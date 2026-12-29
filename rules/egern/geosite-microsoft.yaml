@@ -715,3 +715,5 @@ domain_suffix_set:
   - "xboxstudios.com"
   - "xbx.lv"
   - "yammer.com"
+domain_regex_set:
+  - "^productionresultssa\\d+\\.blob\\.core\\.windows\\.net$"
